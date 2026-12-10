@@ -54,6 +54,7 @@ bun dev
 **a. WAJIB pull dulu setiap mulai ngoding**
 ```powershell
 git switch dev_namakamu
+git pull origin master
 git pull origin dev_namakamu
 git pull origin dev        # tim uix: git pull origin UI/UX
 ```
