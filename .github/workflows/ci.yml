@@ -6,12 +6,32 @@ on:
   push:
     branches: [dev, master, "UI/UX"]
 
+permissions:
+  contents: read
+
+# Push revisi beruntun ke PR yang sama: run lama dibatalkan.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+
+      - name: Cache Bun dan Next.js
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.bun/install/cache
+            .next/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}-${{ hashFiles('app/**', 'public/**') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}-
+            ${{ runner.os }}-bun-
+
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run build

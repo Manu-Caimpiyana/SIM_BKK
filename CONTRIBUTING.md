@@ -56,10 +56,16 @@ bun dev
 git switch dev_namakamu
 git pull origin dev_namakamu
 git pull origin dev        # tim uix: git pull origin UI/UX
+git pull origin master
 ```
-Baris 2 ambil update branch kamu sendiri, baris 3 ambil kerjaan teman dari branch induk kamu
-(`dev` untuk `dev_<nama>`, `UI/UX` untuk `uix_<nama>`).
-**Jangan mulai ngoding sebelum dua perintah ini jalan.** Makin sering pull, makin kecil konfliknya.
+| Pull | Gunanya |
+|---|---|
+| `dev_namakamu` | Update branch sendiri (misal habis ngoding di laptop lain) |
+| `dev` / `UI/UX` | Kerjaan teman setim yang sudah di-merge |
+| `master` | Kerjaan tim sebelah yang sudah dirilis PM |
+
+**Jangan mulai ngoding sebelum tiga perintah ini jalan.** Makin sering pull, makin kecil konfliknya.
+Kenapa bukan cuma `master`? Karena `master` baru di-update saat PM rilis, jadi selalu ketinggalan dari `dev` / `UI/UX`.
 
 **b. Ngoding, lalu commit kecil-kecil**
 ```powershell
@@ -85,10 +91,24 @@ git push origin dev_namakamu
 Di GitHub: *Compare & pull request* →
 - `dev_<nama>`: base `dev`, compare `dev_namakamu`.
 - `uix_<nama>`: base `UI/UX`, compare `uix_namakamu`.
+Judul PR pakai format commit (`feat(login): tambah form login`), dicek otomatis.
 Isi template PR, minta review ke 1 teman, tunggu CI hijau, baru merge.
 
 **f. Rilis ke `master`: tugas PM saja**
 PR `dev` → `master` dan `UI/UX` → `master` hanya dibuat dan di-merge oleh PM, setelah fiturnya dites. Anggota tim tidak pernah bikin PR ke `master`.
+
+Tugas PM supaya tim dev dan UI/UX tidak bentrok:
+1. **Rilis kecil dan sering** (misal tiap fitur selesai atau minimal seminggu sekali). Makin lama ditunda, makin besar konfliknya.
+2. Merge `dev` → `master` dulu, lalu cek apakah `UI/UX` → `master` konflik. Kalau konflik, selesaikan bareng orang yang bersangkutan.
+3. **Setelah rilis, sinkronkan balik** `master` ke `dev` dan `UI/UX`:
+   ```powershell
+   git switch dev
+   git pull origin dev
+   git pull origin master
+   git push origin dev
+   ```
+   Ulangi untuk `UI/UX`. (Kalau Rulesets melarang push langsung, buat PR `master` → `dev` dan `master` → `UI/UX`.)
+4. File yang sering dipakai dua tim (`app/layout.tsx`, `app/globals.css`, `package.json`, `bun.lock`): ubah seperlunya dan kabari tim sebelum mengubah.
 
 ## 4. Format pesan commit
 
@@ -148,9 +168,46 @@ Aturan versi lengkap untuk agen AI ada di [AGENTS.md](AGENTS.md).
 
 ## 8. Checklist sebelum minta review
 
-- [ ] Sudah `git pull origin dev` (tim uix: `UI/UX`) sebelum mulai ngoding dan sebelum push
+- [ ] Sudah `git pull origin dev` (tim uix: `UI/UX`) dan `git pull origin master` sebelum ngoding dan sebelum push
+- [ ] Judul PR sesuai format (`feat(bagian): ...`)
 - [ ] `bun run lint` lolos
 - [ ] `bun run build` lolos
 - [ ] Sudah dicoba di browser
 - [ ] Tidak ada file rahasia / file sampah
 - [ ] Pesan commit sesuai format
+
+## 9. Pengaturan GitHub (sekali saja, oleh pemilik repo / PM)
+
+File di `.github/workflows/` cuma memberi tanda merah/hijau. **Yang benar-benar mengunci repo adalah Rulesets.**
+Tanpa ini, siapa pun masih bisa `git push` langsung ke `dev`, `UI/UX`, atau `master`.
+
+Buka repo di GitHub → **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
+
+**Ruleset 1: `dev` dan `UI/UX`**
+- Ruleset name: `branch-tim`, Enforcement status: **Active**
+- Target branches → Add target → Include by pattern: `dev`, lalu tambah `UI/UX`
+- Centang:
+  - **Restrict deletions**
+  - **Require a pull request before merging** → Required approvals: **1**
+  - **Require status checks to pass** → tambah `build`, `check-target`, `check-title`
+  - **Block force pushes**
+
+**Ruleset 2: `master`**
+- Ruleset name: `rilis`, Enforcement status: **Active**
+- Target: `master`
+- Bypass list → tambah **akun PM** saja (supaya hanya PM yang bisa merge/sinkron)
+- Centang:
+  - **Restrict deletions**
+  - **Restrict updates** (selain bypass list, tidak ada yang bisa mengubah `master`)
+  - **Require a pull request before merging**
+  - **Require status checks to pass** → tambah `build`, `check-target`
+  - **Block force pushes**
+
+Catatan:
+- Nama status check (`build`, `check-target`, `check-title`) baru muncul di daftar setelah ada **satu PR pertama** yang menjalankan CI. Buat PR uji dulu, baru tambahkan.
+- Kalau repo private di akun gratis, Rulesets mungkin tidak tersedia. Solusinya: jadikan repo public, atau pakai GitHub Education (gratis untuk pelajar).
+- Kalau PM juga perlu sinkronkan `master` ke `dev`/`UI/UX` lewat push langsung, tambahkan akun PM ke bypass list Ruleset 1.
+
+## 10. Rencana berikutnya
+
+- Kalau logic bisnis / API mulai ada, tambahkan test (`bun test`) dan langkah `bun test` di `ci.yml`.

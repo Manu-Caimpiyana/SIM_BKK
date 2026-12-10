@@ -4,6 +4,13 @@ on:
   pull_request:
     types: [opened, reopened, edited, synchronize]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   check-target:
     runs-on: ubuntu-latest
@@ -27,4 +34,21 @@ jobs:
             *)
               exit 0 ;;
           esac
+          exit 1
+
+  check-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek judul PR format Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          echo "Judul: $TITLE"
+          # PR rilis PM (dev/UI/UX -> master) bebas judul.
+          [[ "$HEAD" == "dev" || "$HEAD" == "UI/UX" ]] && exit 0
+          if [[ "$TITLE" =~ ^(feat|fix|style|refactor|docs|chore)(\([a-z0-9/_-]+\))?:\ .+ ]]; then
+            exit 0
+          fi
+          echo "::error::Judul PR harus seperti 'feat(login): tambah form login'. Tipe: feat, fix, style, refactor, docs, chore."
           exit 1
