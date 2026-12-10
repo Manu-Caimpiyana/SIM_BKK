@@ -1,0 +1,30 @@
+name: Branch rules
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+jobs:
+  check-target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek tujuan PR sesuai aturan branch
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          echo "PR: $HEAD -> $BASE"
+          case "$BASE" in
+            master)
+              [[ "$HEAD" == "dev" || "$HEAD" == "UI/UX" ]] && exit 0
+              echo "::error::Ke master hanya boleh dari dev atau UI/UX (oleh PM)." ;;
+            dev)
+              [[ "$HEAD" == dev_* ]] && exit 0
+              echo "::error::Ke dev hanya boleh dari branch dev_<nama>." ;;
+            UI/UX)
+              [[ "$HEAD" == uix_* ]] && exit 0
+              echo "::error::Ke UI/UX hanya boleh dari branch uix_<nama>." ;;
+            *)
+              exit 0 ;;
+          esac
+          exit 1
