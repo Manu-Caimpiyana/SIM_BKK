@@ -7,7 +7,7 @@
 ## Screenshot (kalau ada perubahan tampilan)
 
 ## Checklist
-- [ ] Sudah pull branch induk terbaru (`dev`, atau `UI/UX` untuk tim uix)
+- [ ] Sudah pull branch induk (`dev` / `UI/UX`) dan `master` terbaru
 - [ ] Tujuan PR benar: `dev_<nama>` → `dev`, `uix_<nama>` → `UI/UX` (ke `master` hanya PM)
 - [ ] `bun run lint` lolos
 - [ ] `bun run build` lolos

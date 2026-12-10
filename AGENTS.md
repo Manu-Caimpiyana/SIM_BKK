@@ -42,9 +42,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 Ikuti alur di `CONTRIBUTING.md`. Ringkasnya:
 
 - Kerja hanya di branch pribadi pemakai (`dev_<nama>` atau `uix_<nama>`). Kalau sedang di `master` atau `dev`, berhenti dan tanya branch mana yang dipakai.
-- WAJIB sebelum mengubah kode apa pun: `git pull origin <branch-sendiri>` lalu `git pull origin dev` (untuk branch `uix_<nama>`: `git pull origin UI/UX`). Kalau ada konflik, berhenti dan lapor ke pemakai.
+- WAJIB sebelum mengubah kode apa pun: `git pull origin <branch-sendiri>` lalu `git pull origin dev` (untuk branch `uix_<nama>`: `git pull origin UI/UX`), lalu `git pull origin master`. Kalau ada konflik, berhenti dan lapor ke pemakai.
 - Pakai `bun` (bukan npm/yarn). Sebelum commit: `bun run lint` dan `bun run build` harus lolos.
 - Stage file satu per satu (jangan `git add .`), cek `git status` dulu. Jangan pernah commit `.env`, kunci API, atau password.
-- Pesan commit format Conventional Commits (`feat(bagian): ...`) dan diakhiri `Co-Authored-By:` agen.
+- Pesan commit dan judul PR format Conventional Commits (`feat(bagian): ...`) dan diakhiri `Co-Authored-By:` agen.
 - Push hanya ke branch pribadi: `git push origin <branch-sendiri>`. PR dari `dev_<nama>` hanya ke `dev`, dari `uix_<nama>` hanya ke `UI/UX`. Jangan pernah PR silang (`uix_*` → `dev` atau `dev_*` → `UI/UX`). PR ke `master` adalah tugas PM, agen tidak pernah membuatnya.
 - Dilarang: `git push --force`, push ke `dev`/`UI/UX`/`master`, merge PR, hapus branch, ubah `.github/`, atau commit/push tanpa diminta pemakai.
